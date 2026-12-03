@@ -39,6 +39,7 @@ model Customer {
   transactions      FinanceTransaction[]
   quotes            Quote[]
   cobrancasMensais  CobrancaMensal[]
+  pedidos           Pedido[]
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @updatedAt
 }
@@ -67,23 +68,24 @@ model ServiceOrder {
 }
 
 model Product {
-  id            String      @id @default(cuid())
+  id            String       @id @default(cuid())
   name          String
-  sku           String?     @unique
+  sku           String?      @unique
   description   String?
   category      String?
-  costPrice     Float       @default(0)
-  salePrice     Float       @default(0)
-  stockQty      Int         @default(0)
-  minStockAlert Int         @default(0)
+  costPrice     Float        @default(0)
+  salePrice     Float        @default(0)
+  stockQty      Int          @default(0)
+  minStockAlert Int          @default(0)
   ncm           String?
   /// Código de barras (GTIN-8/12/13/14). Vazio = "SEM GTIN" na NF-e. Obrigatório informar quando o produto tem código de barras (Ajuste SINIEF 07/05).
   gtin          String?
   cfop          String?
   saleItems     SaleItem[]
+  pedidoItems   PedidoItem[]
   quoteItems    QuoteItem[]
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 }
 
 model Sale {
@@ -100,6 +102,7 @@ model Sale {
   semNotaFiscal Boolean              @default(false)
   transactions  FinanceTransaction[]
   nfeEmissoes   NfeEmissao[]
+  pedido        Pedido?
   createdAt     DateTime             @default(now())
 
   @@index([customerId])
@@ -473,4 +476,38 @@ model SaldoInvestimento {
   /// IR/IOF retido nesse período (renovações do RDB). Nulo nos saldos lançados à mão.
   impostoRetido   Float?
   createdAt       DateTime @default(now())
+}
+
+/// Encomenda de cliente: acompanhada até a entrega, quando vira venda.
+model Pedido {
+  id         String       @id @default(cuid())
+  numero     Int          @unique @default(autoincrement())
+  customer   Customer     @relation(fields: [customerId], references: [id])
+  customerId String
+  /// ABERTO | COMPRADO | CHEGOU | ENTREGUE | CANCELADO
+  status     String       @default("ABERTO")
+  previsao   DateTime?
+  observacao String?
+  total      Float
+  sale       Sale?        @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  saleId     String?      @unique
+  items      PedidoItem[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([status])
+  @@index([customerId])
+}
+
+model PedidoItem {
+  id        String   @id @default(cuid())
+  pedido    Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  pedidoId  String
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId String?
+  descricao String
+  quantity  Int
+  unitPrice Float
+
+  @@index([pedidoId])
 }

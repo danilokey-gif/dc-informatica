@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from "@/lib/prisma"
-import { dividirEmParcelas } from "@/lib/dates"
+import { lancarParcelasDaVenda } from "@/lib/venda-parcelas"
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 
@@ -59,35 +59,7 @@ export async function createSale(formData: FormData) {
       }
     })
 
-    const valores = dividirEmParcelas(total, parcelas)
-
-    for (let i = 0; i < parcelas; i++) {
-      const dataVencimento = new Date(novaVenda.createdAt)
-      if (i > 0) {
-        dataVencimento.setDate(dataVencimento.getDate() + (30 * i))
-      }
-
-      // A primeira parcela pode ser recebida no ato, as demais são pendentes
-      const parcelaPaga = i === 0 ? jaPago : false
-      
-      const descParcela = parcelas > 1 
-        ? `Venda #${novaVenda.id.slice(-6).toUpperCase()} (Parc. ${i + 1}/${parcelas})`
-        : `Venda #${novaVenda.id.slice(-6).toUpperCase()}`
-
-      await tx.financeTransaction.create({
-        data: {
-          type: 'RECEITA',
-          description: descParcela,
-          amount: valores[i],
-          dueDate: dataVencimento,
-          paidDate: parcelaPaga ? novaVenda.createdAt : null,
-          status: parcelaPaga ? 'PAGO' : 'PENDENTE',
-          paymentMethod,
-          customerId: customerId || undefined,
-          saleId: novaVenda.id,
-        }
-      })
-    }
+    await lancarParcelasDaVenda(tx, novaVenda, { paymentMethod, parcelas, jaPago })
 
     return novaVenda
   })
@@ -139,6 +111,9 @@ export async function deleteSale(id: string) {
     await tx.nfeEmissao.deleteMany({
       where: { saleId: id }
     })
+
+    // Se a venda veio de um pedido, ele volta a ficar pronto para entregar.
+    await tx.pedido.updateMany({ where: { saleId: id }, data: { saleId: null, status: 'CHEGOU' } })
 
     // 4. Excluir os itens e a própria venda (cascade costuma cuidar dos itens, mas podemos garantir)
     await tx.saleItem.deleteMany({

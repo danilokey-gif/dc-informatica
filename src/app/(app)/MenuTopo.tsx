@@ -16,7 +16,7 @@ const ACAO_DO_GRUPO: Record<string, { href: string; label: string }> = {
 }
 
 /** Telas que ficam direto na barra no modelo "ícones"; o resto vai para "Mais". */
-const PRINCIPAIS = ['/', '/os', '/vendas', '/notas-fiscais/emitir', '/clientes', '/produtos', '/financeiro']
+const PRINCIPAIS = ['/', '/os', '/vendas', '/pedidos', '/notas-fiscais/emitir', '/clientes', '/produtos', '/financeiro']
 
 function Marca({ companyName, logo }: { companyName: string; logo: string | null }) {
   return (

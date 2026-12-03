@@ -121,6 +121,7 @@ export const sections: { label: string; items: NavItem[] }[] = [
     items: [
       { href: '/os', label: 'Ordens de Serviço', adminOnly: false, icon: IconOS },
       { href: '/vendas', label: 'Vendas', adminOnly: false, icon: IconVendas },
+      { href: '/pedidos', label: 'Pedidos', adminOnly: false, icon: IconProdutos },
       { href: '/orcamentos', label: 'Orçamentos', adminOnly: false, icon: IconOrcamentos },
     ],
   },

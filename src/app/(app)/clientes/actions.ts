@@ -78,6 +78,7 @@ export async function deleteCustomer(id: string): Promise<{ ok?: boolean; erro?:
     n.serviceOrders && `${n.serviceOrders} OS`,
     n.sales && `${n.sales} venda(s)`,
     n.quotes && `${n.quotes} orçamento(s)`,
+    n.pedidos && `${n.pedidos} pedido(s)`,
     n.transactions && `${n.transactions} lançamento(s) no Financeiro`,
     n.cobrancasMensais && 'cobrança mensal',
   ].filter(Boolean)

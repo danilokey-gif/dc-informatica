@@ -93,6 +93,7 @@ function ordemDeGravacao(modelos) {
     }
     // Os códigos de cliente voltaram com o valor do backup; a numeração continua depois do maior.
     await prisma.$executeRawUnsafe(`SELECT setval(pg_get_serial_sequence('"Customer"', 'codigo'), (SELECT COALESCE(MAX("codigo"), 0) + 1 FROM "Customer"), false)`)
+    await prisma.$executeRawUnsafe(`SELECT setval(pg_get_serial_sequence('"Pedido"', 'numero'), (SELECT COALESCE(MAX("numero"), 0) + 1 FROM "Pedido"), false)`)
     console.log('Restauração concluída.')
   } finally {
     await prisma.$disconnect()

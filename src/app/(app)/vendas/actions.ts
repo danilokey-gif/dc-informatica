@@ -2,12 +2,14 @@
 
 import { prisma } from "@/lib/prisma"
 import { lancarParcelasDaVenda } from "@/lib/venda-parcelas"
+import { precoDoItem } from "@/lib/preco-item"
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 
 interface CartItem {
   productId: string
   quantity: number
+  unitPrice: number
 }
 
 export async function createSale(formData: FormData) {
@@ -41,13 +43,17 @@ export async function createSale(formData: FormData) {
         data: { stockQty: { decrement: item.quantity } }
       })
 
-      total += product.salePrice * item.quantity
+      // Vale o preço combinado na tela (desconto, acréscimo), não o do cadastro do produto.
+      const unitPrice = precoDoItem(item.unitPrice, product.name)
+      total += unitPrice * item.quantity
       saleItemsData.push({
         productId: item.productId,
         quantity: item.quantity,
-        unitPrice: product.salePrice
+        unitPrice
       })
     }
+
+    total = Math.round(total * 100) / 100
 
     const novaVenda = await tx.sale.create({
       data: {

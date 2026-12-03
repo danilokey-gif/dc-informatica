@@ -265,7 +265,7 @@ export default function VendaForm({ produtos, clientes }: { produtos: Produto[];
           </div>
         </div>
 
-        <input type="hidden" name="itemsJson" value={JSON.stringify(cart.map(item => ({ productId: item.productId, quantity: item.quantity })))} />
+        <input type="hidden" name="itemsJson" value={JSON.stringify(cart.map(item => ({ productId: item.productId, quantity: item.quantity, unitPrice: item.unitPrice })))} />
 
         <div style={{ marginTop: '2rem' }}>
           <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '0.75rem' }} disabled={cart.length === 0}>

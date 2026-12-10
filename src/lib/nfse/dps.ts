@@ -1,5 +1,6 @@
 import { SignedXml } from 'xml-crypto'
 import type { CertMaterial } from './certificate'
+import { horaDeEmissao } from './hora-emissao'
 
 export interface DpsPrestador {
   documento: string // CNPJ (14 dígitos) ou CPF (11 dígitos), só números
@@ -164,16 +165,20 @@ export function montarXmlDps(input: DpsInput): { xml: string; id: string } {
       `</IBSCBS>`
     : ''
 
+  // A competência não pode ser depois da emissão (o recuo de 1 minuto pode cruzar a meia-noite).
+  const emissao = horaDeEmissao()
+  const competencia = input.dataCompetencia > emissao ? emissao : input.dataCompetencia
+
   const xml =
     `<?xml version="1.0" encoding="UTF-8"?>` +
     `<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">` +
       `<infDPS Id="${id}">` +
         `<tpAmb>${tpAmb}</tpAmb>` +
-        `<dhEmi>${formatarDataHoraUTC(new Date())}</dhEmi>` +
+        `<dhEmi>${formatarDataHoraUTC(emissao)}</dhEmi>` +
         `<verAplic>1.0.0</verAplic>` +
         `<serie>${esc(input.serie)}</serie>` +
         `<nDPS>${input.numero}</nDPS>` +
-        `<dCompet>${formatarData(input.dataCompetencia)}</dCompet>` +
+        `<dCompet>${formatarData(competencia)}</dCompet>` +
         `<tpEmit>1</tpEmit>` +
         // NT 009: finalidade da emissão passou para a raiz do infDPS (0 = NFS-e regular).
         (nt009 ? `<finNFSe>0</finNFSe>` : '') +

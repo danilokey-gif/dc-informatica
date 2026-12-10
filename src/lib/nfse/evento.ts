@@ -1,5 +1,6 @@
 import { SignedXml } from 'xml-crypto'
 import type { CertMaterial } from './certificate'
+import { horaDeEmissao } from './hora-emissao'
 
 export interface CancelamentoInput {
   ambiente: 'producao' | 'homologacao'
@@ -50,7 +51,7 @@ export function montarXmlPedRegEventoCancelamento(input: CancelamentoInput): { x
       `<infPedReg Id="${id}">` +
         `<tpAmb>${tpAmb}</tpAmb>` +
         `<verAplic>1.0.0</verAplic>` +
-        `<dhEvento>${formatarDataHoraUTC(new Date())}</dhEvento>` +
+        `<dhEvento>${formatarDataHoraUTC(horaDeEmissao())}</dhEvento>` +
         tagAutor +
         `<chNFSe>${input.chaveAcesso}</chNFSe>` +
         `<e101101>` +

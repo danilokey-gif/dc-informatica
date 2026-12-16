@@ -55,6 +55,12 @@ const IconNotasFiscais: Icon = (props) => (
     <path d="M13 3v3h3M7 10h6M7 13h6M7 7h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
+const IconLicencas: Icon = (props) => (
+  <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <circle cx="6.5" cy="13.5" r="3" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M8.7 11.3 16 4M13 7l2.5 2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
 const IconFornecedores: Icon = (props) => (
   <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
     <path d="M3 16V8l7-4 7 4v8" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
@@ -123,6 +129,8 @@ export const sections: { label: string; items: NavItem[] }[] = [
       { href: '/vendas', label: 'Vendas', adminOnly: false, icon: IconVendas },
       { href: '/pedidos', label: 'Pedidos', adminOnly: false, icon: IconProdutos },
       { href: '/orcamentos', label: 'Orçamentos', adminOnly: false, icon: IconOrcamentos },
+      // Chaves digitais (ex.: Microsoft 365) compradas para revenda.
+      { href: '/licencas', label: 'Licenças', adminOnly: true, icon: IconLicencas },
     ],
   },
   {

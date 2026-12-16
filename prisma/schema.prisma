@@ -40,6 +40,7 @@ model Customer {
   quotes            Quote[]
   cobrancasMensais  CobrancaMensal[]
   pedidos           Pedido[]
+  licencas          Licenca[]
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @updatedAt
 }
@@ -510,4 +511,33 @@ model PedidoItem {
   unitPrice Float
 
   @@index([pedidoId])
+}
+
+/// Licença digital (ESD) comprada para revenda: uma linha por chave, sem dono até a entrega.
+model Licenca {
+  id            String    @id @default(cuid())
+  produto       String
+  /// Chave criptografada com o AUTH_SECRET (crypto.ts). Nunca gravar a chave aberta.
+  chaveCripto   String
+  /// HMAC da chave, para impedir cadastro repetido.
+  chaveHash     String    @unique
+  chaveFinal    String
+  /// DISPONIVEL | ENTREGUE | PROBLEMA
+  status        String    @default("DISPONIVEL")
+  /// Duração em meses a partir da entrega; vazio = permanente.
+  meses         Int?
+  custo         Float?
+  fornecedor    String?
+  numeroPedido  String?
+  compradaEm    DateTime?
+  customer      Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customerId    String?
+  contaAtivacao String?
+  entregueEm    DateTime?
+  validade      DateTime?
+  observacao    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([customerId])
 }

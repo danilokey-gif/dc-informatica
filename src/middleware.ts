@@ -6,7 +6,7 @@ const PUBLIC_PATHS = ['/manifest.json', '/sw.js', '/privacidade']
 
 // Rotas com dados sensíveis (financeiro, fiscal, configurações da empresa, gestão de usuários):
 // visíveis só para ADMIN. Um técnico logado não deve ver nem acessar diretamente por URL.
-const ADMIN_ONLY_PREFIXES = ['/financeiro', '/fornecedores', '/relatorios', '/configuracoes', '/usuarios', '/notas-fiscais']
+const ADMIN_ONLY_PREFIXES = ['/financeiro', '/fornecedores', '/relatorios', '/configuracoes', '/usuarios', '/notas-fiscais', '/licencas']
 
 export async function middleware(request: NextRequest) {
   // /nota/<link assinado>: PDF da nota que o cliente recebe pelo WhatsApp (a própria rota confere a assinatura).

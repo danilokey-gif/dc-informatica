@@ -61,6 +61,7 @@ model ServiceOrder {
   nfseEmissoes    NfseEmissao[]
   transactions    FinanceTransaction[]
   anexos          OsAnexo[]
+  licenca         Licenca?
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 
@@ -515,29 +516,32 @@ model PedidoItem {
 
 /// Licença digital (ESD) comprada para revenda: uma linha por chave, sem dono até a entrega.
 model Licenca {
-  id            String    @id @default(cuid())
-  produto       String
+  id             String        @id @default(cuid())
+  produto        String
   /// Chave criptografada com o AUTH_SECRET (crypto.ts). Nunca gravar a chave aberta.
-  chaveCripto   String
+  chaveCripto    String
   /// HMAC da chave, para impedir cadastro repetido.
-  chaveHash     String    @unique
-  chaveFinal    String
+  chaveHash      String        @unique
+  chaveFinal     String
   /// DISPONIVEL | ENTREGUE | PROBLEMA
-  status        String    @default("DISPONIVEL")
+  status         String        @default("DISPONIVEL")
   /// Duração em meses a partir da entrega; vazio = permanente.
-  meses         Int?
-  custo         Float?
-  fornecedor    String?
-  numeroPedido  String?
-  compradaEm    DateTime?
-  customer      Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  customerId    String?
-  contaAtivacao String?
-  entregueEm    DateTime?
-  validade      DateTime?
-  observacao    String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  meses          Int?
+  custo          Float?
+  fornecedor     String?
+  numeroPedido   String?
+  compradaEm     DateTime?
+  customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customerId     String?
+  contaAtivacao  String?
+  /// Venda da licença: a OS guarda o preço e é de onde sai a NFS-e.
+  serviceOrder   ServiceOrder? @relation(fields: [serviceOrderId], references: [id], onDelete: Restrict)
+  serviceOrderId String?       @unique
+  entregueEm     DateTime?
+  validade       DateTime?
+  observacao     String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   @@index([customerId])
 }

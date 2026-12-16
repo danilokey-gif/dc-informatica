@@ -1,3 +1,5 @@
+import { dividirEmParcelas } from './dates'
+
 /** Licenças digitais (ESD): chaves recebidas por e-mail, em estoque até a entrega ao cliente. */
 export const SITUACOES = {
   DISPONIVEL: { rotulo: 'Disponível', badge: 'badge-success' },
@@ -51,3 +53,15 @@ export function mensagemDaLicenca(l: { produto: string; chave: string; validade:
 
 /** Hoje no horário de Brasília (à noite, em UTC já é amanhã). */
 export const hojeEmBrasilia = () => new Date(new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10))
+
+/** Texto do serviço que sai na NFS-e. A chave nunca vai na nota. */
+export const descricaoNaNota = (l: { produto: string; meses: number | null }) =>
+  `Licença digital ${l.produto}${l.meses ? ` - ${l.meses} ${l.meses === 1 ? 'mês' : 'meses'}` : ''}`
+
+/** Parcelas da venda: valores em centavos exatos, uma por mês; só a primeira pode já estar paga. */
+export function parcelasDaLicenca(d: { preco: number; parcelas: number; primeiroVencimento: Date; jaPago: boolean; pagoEm: Date }) {
+  return dividirEmParcelas(d.preco, d.parcelas).map((valor, i) => {
+    const pago = i === 0 && d.jaPago
+    return { valor, vencimento: pago ? d.pagoEm : somarMeses(d.primeiroVencimento, i), pagoEm: pago ? d.pagoEm : null }
+  })
+}

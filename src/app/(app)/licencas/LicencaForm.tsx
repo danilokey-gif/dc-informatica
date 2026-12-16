@@ -20,11 +20,14 @@ export default function LicencaForm({ action, inicial, nova, entregue }: {
   const [estado, enviar, enviando] = useActionState(action, {})
   const [v, setV] = useState(inicial)
   const [chaves, setChaves] = useState('')
+  const [compra, setCompra] = useState('')
+  const [vencimento, setVencimento] = useState('')
   const achadas = nova ? acharChaves(chaves) : []
   const campo = (nome: keyof DadosLicenca) => ({
     id: nome, name: nome, className: 'input-field', value: v[nome] ?? '',
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setV({ ...v, [nome]: e.target.value }),
   })
+  const totalCompra = achadas.length * (Number(v.custo) || 0)
   const meio = { flex: 1, minWidth: 200 }
 
   return (
@@ -66,6 +69,28 @@ export default function LicencaForm({ action, inicial, nova, entregue }: {
         <div className="input-group" style={meio}><label className="input-label" htmlFor="custo">Custo de cada licença (R$)</label><input {...campo('custo')} type="number" min={0} step="0.01" /></div>
         {entregue && <div className="input-group" style={meio}><label className="input-label" htmlFor="validade">Vence em</label><input {...campo('validade')} type="date" /></div>}
       </div>
+      {nova && (
+        <div className="flex gap-4" style={{ flexWrap: 'wrap' }}>
+          <div className="input-group" style={meio}>
+            <label className="input-label" htmlFor="compra">Lançar a compra como despesa? *</label>
+            <select id="compra" name="compra" className="input-field" required value={compra} onChange={e => setCompra(e.target.value)}>
+              <option value="" disabled>Selecione...</option>
+              <option value="paga">Sim, já paguei</option>
+              <option value="pendente">Sim, ainda vou pagar</option>
+              <option value="nao">Não, já está no Financeiro</option>
+            </select>
+            {compra && compra !== 'nao' && totalCompra > 0 && (
+              <p className="text-muted" style={{ fontSize: '0.85rem', marginTop: '0.35rem' }}>Despesa única de <strong>{totalCompra.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong> ({achadas.length} licenças).</p>
+            )}
+          </div>
+          {compra === 'pendente' && (
+            <div className="input-group" style={meio}>
+              <label className="input-label" htmlFor="vencimentoCompra">Vencimento da compra *</label>
+              <input id="vencimentoCompra" name="vencimentoCompra" type="date" required className="input-field" value={vencimento} onChange={e => setVencimento(e.target.value)} />
+            </div>
+          )}
+        </div>
+      )}
       <div className="input-group"><label className="input-label" htmlFor="observacao">Observações</label><textarea {...campo('observacao')} rows={2} /></div>
       {estado.erro && <p style={{ color: 'var(--accent-red)' }}>{estado.erro}</p>}
       {estado.ok && <p style={{ color: 'var(--accent-green)' }}>{estado.ok}</p>}

@@ -95,10 +95,12 @@ export async function deleteOS(id: string): Promise<{ ok?: boolean; erro?: strin
       nfseEmissoes: { select: { status: true, ambiente: true, numeroDps: true } },
       _count: { select: { transactions: true } },
       anexos: { where: { excluidoEm: null }, select: { id: true } },
+      licenca: { select: { produto: true } },
     },
   })
   if (!os) return { ok: true }
   const numero = os.id.slice(-6).toUpperCase()
+  if (os.licenca) return { erro: `A OS ${numero} é a venda da licença ${os.licenca.produto}. Para desfazer, abra a licença e use "Desfazer entrega".` }
   const notaValida = os.nfseEmissoes.find(n => n.ambiente === 'producao' && (n.status === 'AUTORIZADA' || n.status === 'CANCELADA'))
   if (notaValida) {
     return { erro: `Não dá para excluir a OS ${numero}: ela tem a NFS-e nº ${notaValida.numeroDps} (${notaValida.status === 'AUTORIZADA' ? 'autorizada' : 'cancelada'}), que precisa continuar ligada à OS.` }

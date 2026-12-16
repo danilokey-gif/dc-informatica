@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { acharChaves, finalDaChave, normalizarChave, situacaoDaLicenca, somarMeses } from '@/lib/licenca'
+import { acharChaves, descricaoNaNota, parcelasDaLicenca, finalDaChave, normalizarChave, situacaoDaLicenca, somarMeses } from '@/lib/licenca'
 
 // Chaves fictícias.
 const A = 'AAAAA-BBBBB-CCCCC-DDDDD-11111', B = 'FFFFF-GGGGG-HHHHH-JJJJJ-22222'
@@ -30,6 +30,18 @@ describe('licenças digitais', () => {
     expect(situacaoDaLicenca({ status: 'ENTREGUE', validade: d('2026-12-15') }, hoje)).toBe('VENCIDA')
     expect(situacaoDaLicenca({ status: 'ENTREGUE', validade: d('2026-12-16') }, hoje)).toBe('VENCENDO')
     expect(situacaoDaLicenca({ status: 'ENTREGUE', validade: d('2027-12-16') }, hoje)).toBe('ENTREGUE')
+  })
+
+  it('parcelas somam o preço exato e só a primeira pode estar paga', () => {
+    const p = parcelasDaLicenca({ preco: 100, parcelas: 3, primeiroVencimento: d('2026-12-31'), jaPago: true, pagoEm: d('2026-12-16') })
+    expect(p.reduce((s, x) => s + Math.round(x.valor * 100), 0)).toBe(10000)
+    expect(p.map(x => x.vencimento.toISOString().slice(0, 10))).toEqual(['2026-12-16', '2027-01-31', '2027-02-28'])
+    expect(p.map(x => !!x.pagoEm)).toEqual([true, false, false])
+  })
+
+  it('descrição da nota não leva a chave', () => {
+    expect(descricaoNaNota({ produto: 'Microsoft 365 Personal', meses: 12 })).toBe('Licença digital Microsoft 365 Personal - 12 meses')
+    expect(descricaoNaNota({ produto: 'Office Home', meses: null })).toBe('Licença digital Office Home')
   })
 
   it('soma meses sem pular de mês', () => {

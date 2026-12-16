@@ -54,9 +54,12 @@ export function mensagemDaLicenca(l: { produto: string; chave: string; validade:
 /** Hoje no horário de Brasília (à noite, em UTC já é amanhã). */
 export const hojeEmBrasilia = () => new Date(new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10))
 
-/** Texto do serviço que sai na NFS-e. A chave nunca vai na nota. */
+/**
+ * Texto sugerido para a NFS-e (dá para editar na venda). Cita a mão de obra porque é ela que enquadra a
+ * venda no código 14.01.01, conforme o contador. A chave nunca vai na nota.
+ */
 export const descricaoNaNota = (l: { produto: string; meses: number | null }) =>
-  `Licença digital ${l.produto}${l.meses ? ` - ${l.meses} ${l.meses === 1 ? 'mês' : 'meses'}` : ''}`
+  `Serviço de instalação, ativação e configuração de ${l.produto}, com licença digital ${l.meses ? `de ${l.meses} ${l.meses === 1 ? 'mês' : 'meses'}` : 'permanente'}`
 
 /** Parcelas da venda: valores em centavos exatos, uma por mês; só a primeira pode já estar paga. */
 export function parcelasDaLicenca(d: { preco: number; parcelas: number; primeiroVencimento: Date; jaPago: boolean; pagoEm: Date }) {

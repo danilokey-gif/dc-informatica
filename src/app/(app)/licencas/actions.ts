@@ -10,7 +10,7 @@ import { encryptSecret, decryptSecret } from '@/lib/crypto'
 import { telefoneWhatsApp } from '@/lib/nota-whatsapp'
 import { formatarDataUTC } from '@/lib/dates'
 import { mensagemDoErro } from '@/lib/mensagem-erro'
-import { acharChaves, descricaoNaNota, finalDaChave, mensagemDaLicenca, normalizarChave, parcelasDaLicenca, somarMeses } from '@/lib/licenca'
+import { acharChaves, finalDaChave, mensagemDaLicenca, normalizarChave, parcelasDaLicenca, somarMeses } from '@/lib/licenca'
 
 export type Resultado = { erro?: string; ok?: string }
 
@@ -117,6 +117,9 @@ export async function entregarLicenca(id: string, _: Resultado, f: FormData): Pr
   if (!customerId) return { erro: 'Escolha o cliente.' }
   if (!entregueEm || !primeiroVencimento) return { erro: 'Informe a data da entrega.' }
   if (!Number.isFinite(preco) || preco <= 0) return { erro: 'Informe o preço de venda.' }
+  const descricao = texto(f, 'descricao')
+  if (!descricao || descricao.length > 1000) return { erro: 'Informe a descrição do serviço (até 1000 letras).' }
+  if (acharChaves(descricao).length) return { erro: 'Tire a chave de ativação da descrição: ela sairia impressa na nota.' }
   if (!paymentMethod) return { erro: 'Escolha a forma de pagamento.' }
 
   try {
@@ -130,7 +133,7 @@ export async function entregarLicenca(id: string, _: Resultado, f: FormData): Pr
       if (!trava.count) throw new Error('Esta licença não está mais disponível. Atualize a página.')
 
       const os = await tx.serviceOrder.create({
-        data: { customerId, device: '', issue: descricaoNaNota(l), price: preco, status: 'COMPLETED', semNotaFiscal: f.get('notaFiscal') === 'sem' },
+        data: { customerId, device: '', issue: descricao, price: preco, status: 'COMPLETED', semNotaFiscal: f.get('notaFiscal') === 'sem' },
         include: { customer: { select: { name: true } } },
       })
       await tx.licenca.update({ where: { id }, data: { serviceOrderId: os.id } })

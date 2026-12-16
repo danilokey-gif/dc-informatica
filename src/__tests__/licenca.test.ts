@@ -40,8 +40,8 @@ describe('licenças digitais', () => {
   })
 
   it('descrição da nota não leva a chave', () => {
-    expect(descricaoNaNota({ produto: 'Microsoft 365 Personal', meses: 12 })).toBe('Licença digital Microsoft 365 Personal - 12 meses')
-    expect(descricaoNaNota({ produto: 'Office Home', meses: null })).toBe('Licença digital Office Home')
+    expect(descricaoNaNota({ produto: 'Microsoft 365 Personal', meses: 12 })).toBe('Serviço de instalação, ativação e configuração de Microsoft 365 Personal, com licença digital de 12 meses')
+    expect(descricaoNaNota({ produto: 'Office Home', meses: null })).toBe('Serviço de instalação, ativação e configuração de Office Home, com licença digital permanente')
   })
 
   it('soma meses sem pular de mês', () => {

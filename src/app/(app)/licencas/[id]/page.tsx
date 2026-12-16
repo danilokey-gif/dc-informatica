@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import BotaoExcluir from '@/components/BotaoExcluir'
 import { formatarDataUTC } from '@/lib/dates'
 import { opcaoCliente } from '@/lib/cliente'
-import { SITUACOES, hojeEmBrasilia, situacaoDaLicenca } from '@/lib/licenca'
+import { SITUACOES, descricaoNaNota, hojeEmBrasilia, situacaoDaLicenca } from '@/lib/licenca'
 import { atualizarLicenca, entregarLicenca, excluirLicenca, marcarProblema, voltarParaDisponivel } from '../actions'
 import LicencaForm from '../LicencaForm'
 import EntregarLicenca from '../EntregarLicenca'
@@ -51,7 +51,7 @@ export default async function LicencaPage({ params }: { params: Promise<{ id: st
         <div className="card mb-4">
           <h3 style={{ marginTop: 0 }}>Vender e entregar</h3>
           <p className="text-muted" style={{ fontSize: '0.85rem' }}>Registra a venda como serviço (OS) e a conta a receber. A NFS-e é emitida depois, por você.</p>
-          <EntregarLicenca action={entregarLicenca.bind(null, l.id)} clientes={clientes.map(c => opcaoCliente(c, true))} hoje={iso(hoje)} />
+          <EntregarLicenca key={`${l.produto}-${l.meses}`} action={entregarLicenca.bind(null, l.id)} clientes={clientes.map(c => opcaoCliente(c, true))} hoje={iso(hoje)} descricaoPadrao={descricaoNaNota(l)} />
         </div>
       )}
       {l.customer && (

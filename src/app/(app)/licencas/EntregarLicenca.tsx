@@ -4,10 +4,11 @@ import { useActionState, useState } from 'react'
 import SearchableSelect, { type SearchableOption } from '@/components/SearchableSelect'
 import type { Resultado } from './actions'
 
-export default function EntregarLicenca({ action, clientes, hoje }: {
+export default function EntregarLicenca({ action, clientes, hoje, descricaoPadrao }: {
   action: (estado: Resultado, f: FormData) => Promise<Resultado>
   clientes: SearchableOption[]
   hoje: string
+  descricaoPadrao: string
 }) {
   const [estado, enviar, enviando] = useActionState(action, {})
   const [cliente, setCliente] = useState('')
@@ -19,6 +20,7 @@ export default function EntregarLicenca({ action, clientes, hoje }: {
   const [jaPago, setJaPago] = useState(false)
   const [vencimento, setVencimento] = useState(hoje)
   const [nota, setNota] = useState('emitir')
+  const [descricao, setDescricao] = useState(descricaoPadrao)
   return (
     <form action={enviar}>
       <div className="input-group">
@@ -72,6 +74,10 @@ export default function EntregarLicenca({ action, clientes, hoje }: {
         <label style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
           <input type="radio" name="notaFiscal" value="sem" checked={nota === 'sem'} onChange={() => setNota('sem')} /> Sem nota fiscal
         </label>
+      </div>
+      <div className="input-group">
+        <label className="input-label" htmlFor="descricao">Descrição do serviço (sai na nota) *</label>
+        <textarea id="descricao" name="descricao" className="input-field" rows={2} required maxLength={1000} value={descricao} onChange={e => setDescricao(e.target.value)} />
       </div>
       {estado.erro && <p style={{ color: 'var(--accent-red)' }}>{estado.erro}</p>}
       <button type="submit" className="btn btn-primary" disabled={enviando}>{enviando ? 'Salvando…' : 'Vender e entregar'}</button>

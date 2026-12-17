@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState, useState } from 'react'
+import CampoValor from '@/components/CampoValor'
 import SearchableSelect from '@/components/SearchableSelect'
 import QuickCustomerModal, { QuickCustomerData } from '@/components/QuickCustomerModal'
 import { createCustomerQuick } from '../clientes/actions'
@@ -32,7 +33,7 @@ export default function PedidoForm({ action, clientes, produtos, inicial, rotulo
   const [productId, setProductId] = useState('')
   const [descricao, setDescricao] = useState('')
   const [quantidade, setQuantidade] = useState(1)
-  const [preco, setPreco] = useState('')
+  const [preco, setPreco] = useState<number | null>(null)
   const [erroItem, setErroItem] = useState('')
 
   async function salvarCliente(data: QuickCustomerData) {
@@ -45,10 +46,10 @@ export default function PedidoForm({ action, clientes, produtos, inicial, rotulo
     const nome = descricao.trim()
     if (!nome) return setErroItem('Escolha um produto ou digite o que o cliente pediu.')
     if (quantidade < 1) return setErroItem('Quantidade inválida.')
-    if (preco === '' || Number(preco) < 0) return setErroItem('Informe o preço combinado (pode ser 0 se ainda não souber).')
+    if (preco === null) return setErroItem('Informe o preço combinado (pode ser 0 se ainda não souber).')
     setErroItem('')
-    setItens([...itens, { productId: productId || null, descricao: nome, quantity: quantidade, unitPrice: Number(preco) }])
-    setProductId(''); setDescricao(''); setQuantidade(1); setPreco('')
+    setItens([...itens, { productId: productId || null, descricao: nome, quantity: quantidade, unitPrice: preco }])
+    setProductId(''); setDescricao(''); setQuantidade(1); setPreco(null)
   }
 
   return (
@@ -79,7 +80,7 @@ export default function PedidoForm({ action, clientes, produtos, inicial, rotulo
             onValueChange={val => {
               setProductId(val)
               const p = produtos.find(x => x.id === val)
-              if (p) { setDescricao(p.name); setPreco(String(p.salePrice)) }
+              if (p) { setDescricao(p.name); setPreco(p.salePrice) }
             }}
             placeholder="Deixe em branco se o item ainda não está cadastrado"
             options={produtos.map(p => ({ value: p.id, label: `${p.name} (estoque: ${p.stockQty})` }))}
@@ -96,7 +97,7 @@ export default function PedidoForm({ action, clientes, produtos, inicial, rotulo
           </div>
           <div className="input-group" style={{ width: 150, marginBottom: 0 }}>
             <label className="input-label" htmlFor="preco">Preço unit.</label>
-            <input id="preco" type="number" min={0} step="0.01" className="input-field" value={preco} onChange={e => setPreco(e.target.value)} />
+            <CampoValor id="preco" valor={preco} onValor={setPreco} />
           </div>
           <button type="button" className="btn btn-outline" onClick={adicionar}>Adicionar</button>
         </div>

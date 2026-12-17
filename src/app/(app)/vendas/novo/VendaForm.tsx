@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import CampoValor from '@/components/CampoValor'
 import { createSale } from '../actions'
 import { createCustomerQuick } from '../../clientes/actions'
 import SearchableSelect from '@/components/SearchableSelect'
@@ -35,7 +36,7 @@ export default function VendaForm({ produtos, clientes }: { produtos: Produto[];
   const [selectedProductId, setSelectedProductId] = useState('')
   const [selectedCustomerId, setSelectedCustomerId] = useState('')
   const [quantity, setQuantity] = useState(1)
-  const [unitPriceInput, setUnitPriceInput] = useState<number | ''>('')
+  const [unitPriceInput, setUnitPriceInput] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [showCustomerModal, setShowCustomerModal] = useState(false)
   const [newCustomerName, setNewCustomerName] = useState('')
@@ -62,7 +63,7 @@ export default function VendaForm({ produtos, clientes }: { produtos: Produto[];
       return
     }
 
-    if (unitPriceInput === '' || Number(unitPriceInput) < 0) {
+    if (unitPriceInput === null) {
       setError('Preço unitário inválido.')
       return
     }
@@ -76,13 +77,13 @@ export default function VendaForm({ produtos, clientes }: { produtos: Produto[];
     }
 
     if (jaNoCarrinho) {
-      setCart(cart.map(item => item.productId === produto.id ? { ...item, quantity: quantidadeTotal, unitPrice: Number(unitPriceInput) } : item))
+      setCart(cart.map(item => item.productId === produto.id ? { ...item, quantity: quantidadeTotal, unitPrice: unitPriceInput } : item))
     } else {
-      setCart([...cart, { productId: produto.id, name: produto.name, unitPrice: Number(unitPriceInput), quantity, stockQty: produto.stockQty }])
+      setCart([...cart, { productId: produto.id, name: produto.name, unitPrice: unitPriceInput, quantity, stockQty: produto.stockQty }])
     }
     setSelectedProductId('')
     setQuantity(1)
-    setUnitPriceInput('')
+    setUnitPriceInput(null)
   }
 
   function handleRemoveItem(productId: string) {
@@ -103,7 +104,7 @@ export default function VendaForm({ produtos, clientes }: { produtos: Produto[];
                 setSelectedProductId(val)
                 const p = produtos.find(x => x.id === val)
                 if (p) setUnitPriceInput(p.salePrice)
-                else setUnitPriceInput('')
+                else setUnitPriceInput(null)
               }}
               placeholder="Digite o nome do produto..."
               options={produtos.map(produto => ({
@@ -125,15 +126,7 @@ export default function VendaForm({ produtos, clientes }: { produtos: Produto[];
           </div>
           <div className="input-group" style={{ width: '150px', marginBottom: 0 }}>
             <label className="input-label" htmlFor="unitPriceInput">Preço Unit.</label>
-            <input
-              type="number"
-              id="unitPriceInput"
-              className="input-field"
-              min={0}
-              step="0.01"
-              value={unitPriceInput}
-              onChange={e => setUnitPriceInput(e.target.value === '' ? '' : parseFloat(e.target.value))}
-            />
+            <CampoValor id="unitPriceInput" valor={unitPriceInput} onValor={setUnitPriceInput} />
           </div>
           <button type="button" className="btn btn-outline" onClick={handleAddItem}>Adicionar</button>
         </div>

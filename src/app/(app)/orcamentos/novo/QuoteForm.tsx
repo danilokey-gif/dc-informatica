@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import CampoValor from '@/components/CampoValor'
 import { createQuote } from '../actions'
 import { createCustomerQuick } from '../../clientes/actions'
 import SearchableSelect from '@/components/SearchableSelect'
@@ -38,7 +39,7 @@ export default function QuoteForm({ produtos, clientes }: { produtos: Produto[],
   const [selectedProductId, setSelectedProductId] = useState('')
   const [customName, setCustomName] = useState('')
   const [quantity, setQuantity] = useState(1)
-  const [unitPriceInput, setUnitPriceInput] = useState<number | ''>('')
+  const [unitPriceInput, setUnitPriceInput] = useState<number | null>(null)
   
   const [selectedCustomerId, setSelectedCustomerId] = useState('')
   const [validUntil, setValidUntil] = useState('')
@@ -86,7 +87,7 @@ export default function QuoteForm({ produtos, clientes }: { produtos: Produto[],
       return
     }
 
-    if (unitPriceInput === '' || Number(unitPriceInput) < 0) {
+    if (unitPriceInput === null) {
       setError('Preço unitário inválido.')
       return
     }
@@ -95,7 +96,7 @@ export default function QuoteForm({ produtos, clientes }: { produtos: Produto[],
       id: crypto.randomUUID(),
       productId: finalProductId, 
       name: finalName, 
-      unitPrice: Number(unitPriceInput), 
+      unitPrice: unitPriceInput, 
       quantity, 
       isService: finalIsService 
     }])
@@ -103,7 +104,7 @@ export default function QuoteForm({ produtos, clientes }: { produtos: Produto[],
     setSelectedProductId('')
     setCustomName('')
     setQuantity(1)
-    setUnitPriceInput('')
+    setUnitPriceInput(null)
   }
 
   function handleRemoveItem(id: string) {
@@ -122,7 +123,7 @@ export default function QuoteForm({ produtos, clientes }: { produtos: Produto[],
               name="itemType" 
               value="product" 
               checked={itemType === 'product'} 
-              onChange={() => { setItemType('product'); setSelectedProductId(''); setCustomName(''); setUnitPriceInput('') }} 
+              onChange={() => { setItemType('product'); setSelectedProductId(''); setCustomName(''); setUnitPriceInput(null) }} 
             />
             Produto
           </label>
@@ -132,7 +133,7 @@ export default function QuoteForm({ produtos, clientes }: { produtos: Produto[],
               name="itemType" 
               value="service" 
               checked={itemType === 'service'} 
-              onChange={() => { setItemType('service'); setSelectedProductId(''); setCustomName(''); setUnitPriceInput('') }} 
+              onChange={() => { setItemType('service'); setSelectedProductId(''); setCustomName(''); setUnitPriceInput(null) }} 
             />
             Serviço
           </label>
@@ -150,7 +151,7 @@ export default function QuoteForm({ produtos, clientes }: { produtos: Produto[],
                   setCustomName('')
                   const p = produtos.find(x => x.id === val)
                   if (p) setUnitPriceInput(p.salePrice)
-                  else setUnitPriceInput('')
+                  else setUnitPriceInput(null)
                 }}
                 placeholder="Selecione ou digite um produto avulso no campo abaixo..."
                 options={produtos.map(produto => ({
@@ -194,15 +195,7 @@ export default function QuoteForm({ produtos, clientes }: { produtos: Produto[],
           </div>
           <div className="input-group" style={{ width: '150px', marginBottom: 0 }}>
             <label className="input-label" htmlFor="unitPriceInput">Preço Unit.</label>
-            <input
-              type="number"
-              id="unitPriceInput"
-              className="input-field"
-              min={0}
-              step="0.01"
-              value={unitPriceInput}
-              onChange={e => setUnitPriceInput(e.target.value === '' ? '' : parseFloat(e.target.value))}
-            />
+            <CampoValor id="unitPriceInput" valor={unitPriceInput} onValor={setUnitPriceInput} />
           </div>
           <button type="button" className="btn btn-outline" onClick={handleAddItem}>Adicionar</button>
         </div>

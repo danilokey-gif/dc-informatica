@@ -1,30 +1,31 @@
 'use client'
 
 import { useState } from 'react'
-
-/** "1.234,5" / "1234.50" / "360" → 1234.5 / 1234.5 / 360 (NaN se não for número). */
-function lerValor(texto: string): number {
-  const t = texto.replace(/[R$\s]/g, '')
-  if (!t) return NaN
-  // Com vírgula, o ponto é separador de milhar (padrão brasileiro).
-  return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t)
-}
-const formatar = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+import { formatarValor, lerValor } from '@/lib/valor'
 
 /**
  * Campo de dinheiro no padrão brasileiro: aceita "360", "360,5" ou "1.234,56" e, ao sair do campo,
  * mostra sempre com duas casas ("360,00"). O formulário recebe o número com ponto ("360.00").
+ * Com `valor`, o campo é controlado: quando a tela troca o valor (ex.: escolheu o produto), ele acompanha.
  */
-export default function CampoValor({ id, name, defaultValue, required, min = 0, placeholder = '0,00', onValor }: {
+export default function CampoValor({ id, name, defaultValue, valor: externo, required, min = 0, placeholder = '0,00', onValor }: {
   id: string
-  name: string
+  name?: string
   defaultValue?: number | null
+  valor?: number | null
   required?: boolean
   min?: number
   placeholder?: string
   onValor?: (valor: number | null) => void
 }) {
-  const [texto, setTexto] = useState(defaultValue != null && !Number.isNaN(defaultValue) ? formatar(defaultValue) : '')
+  const textoDe = (v: number | null | undefined) => v != null && !Number.isNaN(v) ? formatarValor(v) : ''
+  const [texto, setTexto] = useState(textoDe(externo !== undefined ? externo : defaultValue))
+  // Último valor combinado com a tela: se ela mandar outro, o texto muda; se for o que foi digitado aqui, não mexe.
+  const [combinado, setCombinado] = useState(externo)
+  if (externo !== undefined && externo !== combinado) {
+    setCombinado(externo)
+    setTexto(textoDe(externo))
+  }
   const valor = lerValor(texto)
   const valido = !Number.isNaN(valor) && valor >= min
 
@@ -44,15 +45,17 @@ export default function CampoValor({ id, name, defaultValue, required, min = 0, 
         onChange={e => {
           const t = e.target.value.replace(/[^\d.,]/g, '')
           setTexto(t)
-          const v = lerValor(t)
-          onValor?.(Number.isNaN(v) ? null : v)
+          const lido = lerValor(t)
+          const v = Number.isNaN(lido) ? null : Math.round(lido * 100) / 100
+          if (externo !== undefined) setCombinado(v)
+          onValor?.(v)
         }}
-        onBlur={() => { if (valido) setTexto(formatar(valor)) }}
+        onBlur={() => { if (valido) setTexto(formatarValor(valor)) }}
         onInvalid={e => (e.target as HTMLInputElement).setCustomValidity(texto && !valido ? 'Digite um valor válido, ex.: 360,00' : '')}
         onInput={e => (e.target as HTMLInputElement).setCustomValidity('')}
         pattern={required ? '[\\d.,]*\\d[\\d.,]*' : undefined}
       />
-      <input type="hidden" name={name} value={valido ? valor.toFixed(2) : ''} />
+      {name && <input type="hidden" name={name} value={valido ? valor.toFixed(2) : ''} />}
     </div>
   )
 }

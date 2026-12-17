@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState, useState } from 'react'
+import CampoValor from '@/components/CampoValor'
 import { acharChaves, produtoDaLista, PRODUTOS } from '@/lib/licenca'
 import type { Resultado } from './actions'
 
@@ -76,7 +77,7 @@ export default function LicencaForm({ action, inicial, nova, entregue }: {
       </div>
       <div className="flex gap-4" style={{ flexWrap: 'wrap' }}>
         <div className="input-group" style={meio}><label className="input-label" htmlFor="compradaEm">Data da compra</label><input {...campo('compradaEm')} type="date" /></div>
-        <div className="input-group" style={meio}><label className="input-label" htmlFor="custo">Custo de cada licença (R$)</label><input {...campo('custo')} type="number" min={0} step="0.01" /></div>
+        <div className="input-group" style={meio}><label className="input-label" htmlFor="custo">Custo de cada licença</label><CampoValor id="custo" name="custo" defaultValue={inicial.custo === '' ? null : Number(inicial.custo)} onValor={n => setV({ ...v, custo: n === null ? '' : String(n) })} /></div>
         {entregue && <div className="input-group" style={meio}><label className="input-label" htmlFor="validade">Vence em</label><input {...campo('validade')} type="date" /></div>}
       </div>
       {nova && (

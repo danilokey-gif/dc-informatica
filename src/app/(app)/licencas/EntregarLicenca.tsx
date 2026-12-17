@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState, useState } from 'react'
+import CampoValor from '@/components/CampoValor'
 import SearchableSelect, { type SearchableOption } from '@/components/SearchableSelect'
 import type { Resultado } from './actions'
 
@@ -14,7 +15,6 @@ export default function EntregarLicenca({ action, clientes, hoje, descricaoPadra
   const [cliente, setCliente] = useState('')
   const [dia, setDia] = useState(hoje)
   const [conta, setConta] = useState('')
-  const [preco, setPreco] = useState('')
   const [forma, setForma] = useState('')
   const [parcelas, setParcelas] = useState(1)
   const [jaPago, setJaPago] = useState(false)
@@ -40,8 +40,8 @@ export default function EntregarLicenca({ action, clientes, hoje, descricaoPadra
       </div>
       <div className="flex gap-4" style={{ flexWrap: 'wrap' }}>
         <div className="input-group" style={{ width: 160 }}>
-          <label className="input-label" htmlFor="preco">Preço de venda (R$) *</label>
-          <input id="preco" name="preco" type="number" min="0.01" step="0.01" required className="input-field" value={preco} onChange={e => setPreco(e.target.value)} />
+          <label className="input-label" htmlFor="preco">Preço de venda *</label>
+          <CampoValor id="preco" name="preco" required min={0.01} />
         </div>
         <div className="input-group" style={{ flex: 1, minWidth: 180 }}>
           <label className="input-label" htmlFor="paymentMethod">Forma de pagamento *</label>

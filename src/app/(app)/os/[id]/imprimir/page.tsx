@@ -1,3 +1,4 @@
+import { formatarValor } from "@/lib/valor"
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
 import { finalizarOsSemNota, desfazerOsSemNota } from "../../../sem-nota-actions"
@@ -47,7 +48,7 @@ export default async function ImprimirOSPage({ params }: { params: Promise<{ id:
 
   const tipoDocumento = os.status === 'BUDGET' ? 'ORÇAMENTO' : (os.status === 'DELIVERED' ? 'RECIBO / GARANTIA' : 'ORDEM DE SERVIÇO')
   const numeroOS = os.id.slice(-6).toUpperCase()
-  const valor = os.price ? `R$ ${os.price.toFixed(2).replace('.', ',')}` : 'A combinar'
+  const valor = os.price ? `R$ ${formatarValor(os.price)}` : 'A combinar'
   const telefoneCliente = os.customer.phone?.replace(/\D/g, '') || ''
 
   // Monta mensagem do WhatsApp

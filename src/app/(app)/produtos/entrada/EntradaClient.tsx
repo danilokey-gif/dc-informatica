@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import CampoValor from '@/components/CampoValor'
+import { formatarValor, lerValor } from '@/lib/valor'
 import Link from 'next/link'
 import { registerManualEntry, processXmlUpload, salvarPrecosVenda, type ResultadoImportacao } from './actions'
 
@@ -16,10 +18,9 @@ export default function EntradaClient({ suppliers, products }: { suppliers: Supp
 
   const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
   /** "1.234,50" ou "1234.5" → 1234.5 */
-  const lerValor = (t: string) => Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t)
 
   async function salvarPrecos() {
-    const lista = (resultado?.itens || []).map(it => ({ produtoId: it.produtoId, preco: lerValor(precos[it.produtoId] ?? '') }))
+    const lista = (resultado?.itens || []).map(it => ({ produtoId: it.produtoId, preco: lerValor(precos[it.produtoId] ?? '') || 0 }))
     const r = await salvarPrecosVenda(lista)
     setAvisoPrecos(r.ok ? { cor: 'var(--accent-green)', texto: 'Preços de venda salvos.' } : { cor: 'var(--accent-red)', texto: r.erro || 'Não consegui salvar.' })
   }
@@ -30,14 +31,14 @@ export default function EntradaClient({ suppliers, products }: { suppliers: Supp
   
   const [selectedProduct, setSelectedProduct] = useState('')
   const [quantity, setQuantity] = useState(1)
-  const [unitCost, setUnitCost] = useState(0)
+  const [unitCost, setUnitCost] = useState<number | null>(null)
 
   const addItem = () => {
     if (!selectedProduct || quantity <= 0) return
-    setItems([...items, { productId: selectedProduct, quantity, unitCost }])
+    setItems([...items, { productId: selectedProduct, quantity, unitCost: unitCost ?? 0 }])
     setSelectedProduct('')
     setQuantity(1)
-    setUnitCost(0)
+    setUnitCost(null)
   }
 
   const removeItem = (index: number) => {
@@ -91,7 +92,7 @@ export default function EntradaClient({ suppliers, products }: { suppliers: Supp
                 setResultado(r)
                 setAvisoPrecos(null)
                 // Produto já cadastrado vem com o preço atual; produto novo, em branco para você digitar.
-                setPrecos(Object.fromEntries((r.itens || []).map(it => [it.produtoId, it.precoVenda > 0 ? it.precoVenda.toFixed(2).replace('.', ',') : ''])))
+                setPrecos(Object.fromEntries((r.itens || []).map(it => [it.produtoId, it.precoVenda > 0 ? formatarValor(it.precoVenda) : ''])))
               } finally { setEnviando(false) }
             }}>
               <h3>Upload de XML da NF-e</h3>
@@ -132,6 +133,7 @@ export default function EntradaClient({ suppliers, products }: { suppliers: Supp
                               type="text" inputMode="decimal" className="input-field" placeholder="0,00"
                               value={precos[it.produtoId] ?? ''}
                               onChange={e => setPrecos(p => ({ ...p, [it.produtoId]: e.target.value }))}
+                              onBlur={e => { const v = lerValor(e.target.value); if (!Number.isNaN(v)) setPrecos(p => ({ ...p, [it.produtoId]: formatarValor(v) })) }}
                               style={{ padding: '0.35rem 0.5rem', borderColor: !precos[it.produtoId] ? 'var(--accent-orange)' : undefined }}
                             />
                             {lerValor(precos[it.produtoId] ?? '') > 0 && it.custoUnitario > 0 && (
@@ -216,15 +218,8 @@ export default function EntradaClient({ suppliers, products }: { suppliers: Supp
                   />
                 </div>
                 <div className="input-group w-32">
-                  <label>Custo Unit.</label>
-                  <input 
-                    type="number" 
-                    step="0.01"
-                    min="0"
-                    className="input-field" 
-                    value={unitCost}
-                    onChange={e => setUnitCost(parseFloat(e.target.value) || 0)}
-                  />
+                  <label htmlFor="custoUnitario">Custo Unit.</label>
+                  <CampoValor id="custoUnitario" valor={unitCost} onValor={setUnitCost} />
                 </div>
                 <button type="button" className="btn btn-primary mb-1" onClick={addItem}>Adicionar</button>
               </div>

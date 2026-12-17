@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { acharChaves, descricaoNaNota, parcelasDaLicenca, finalDaChave, normalizarChave, situacaoDaLicenca, somarMeses } from '@/lib/licenca'
+import { acharChaves, produtoDaLista, descricaoNaNota, parcelasDaLicenca, finalDaChave, normalizarChave, situacaoDaLicenca, somarMeses } from '@/lib/licenca'
 
 // Chaves fictícias.
 const A = 'AAAAA-BBBBB-CCCCC-DDDDD-11111', B = 'FFFFF-GGGGG-HHHHH-JJJJJ-22222'
@@ -16,6 +16,20 @@ describe('licenças digitais', () => {
   it('acha as 15 chaves de um pedido do distribuidor', () => {
     const lista = Array.from({ length: 15 }, (_, i) => `AAAAA-BBBBB-CCCCC-DDDDD-${String(i).padStart(5, '0')}`)
     expect(acharChaves(lista.map((c, i) => `${i + 1}) Microsoft 365\t${c}`).join('\r\n'))).toEqual(lista)
+  })
+
+  it('acha chaves de antivírus em outros formatos, sem confundir com números', () => {
+    expect(acharChaves('Código: AB12C-DE34F-GH56J-KL78M e AAAA-BBBB-CCCC-DDDD-1111')).toEqual(['AB12C-DE34F-GH56J-KL78M', 'AAAA-BBBB-CCCC-DDDD-1111'])
+    expect(acharChaves('Pedido 1234-5678-9012-3456')).toEqual([])
+    expect(acharChaves('id 3f2a1b4c-1a2b-4c3d-8e9f-0a1b2c3d4e5f')).toEqual([])
+    expect(acharChaves(`${A} e AB12C-DE34F-GH56J-KL78M`)).toEqual([A])
+  })
+
+  it('lista de produtos sugere a duração', () => {
+    expect(produtoDaLista('Microsoft 365 Family')?.meses).toBe(12)
+    expect(produtoDaLista('Windows 11 Pro')?.meses).toBe(0)
+    expect(produtoDaLista('Antivírus Kaspersky')?.meses).toBe(12)
+    expect(produtoDaLista('Outro qualquer')).toBeUndefined()
   })
 
   it('compara chaves sem ligar para traço e maiúsculas', () => {

@@ -1,14 +1,12 @@
 'use client'
 
 import { useActionState, useState } from 'react'
-import { acharChaves } from '@/lib/licenca'
+import { acharChaves, produtoDaLista, PRODUTOS } from '@/lib/licenca'
 import type { Resultado } from './actions'
 
 export interface DadosLicenca {
   produto: string; meses: string; custo: string; fornecedor: string; numeroPedido: string; compradaEm: string; observacao: string; validade?: string
 }
-
-const PRODUTOS = ['Microsoft 365 Personal', 'Microsoft 365 Family', 'Microsoft 365 Business Basic', 'Microsoft 365 Business Standard', 'Office Home', 'Office Home & Business', 'Windows 11 Home', 'Windows 11 Pro']
 
 /** Cadastro (com a caixa para colar o e-mail) e edição. Campos controlados: um erro não apaga o que foi digitado. */
 export default function LicencaForm({ action, inicial, nova, entregue }: {
@@ -20,6 +18,7 @@ export default function LicencaForm({ action, inicial, nova, entregue }: {
   const [estado, enviar, enviando] = useActionState(action, {})
   const [v, setV] = useState(inicial)
   const [chaves, setChaves] = useState('')
+  const [outro, setOutro] = useState(!!inicial.produto && !produtoDaLista(inicial.produto))
   const [compra, setCompra] = useState('')
   const [vencimento, setVencimento] = useState('')
   const achadas = nova ? acharChaves(chaves) : []
@@ -43,15 +42,26 @@ export default function LicencaForm({ action, inicial, nova, entregue }: {
                 <strong>{achadas.length} chave{achadas.length > 1 ? 's encontradas' : ' encontrada'}</strong> (confira com o e-mail):
                 <ol style={{ fontFamily: 'monospace', margin: '0.35rem 0 0', paddingLeft: '2rem' }}>{achadas.map(c => <li key={c}>{c}</li>)}</ol>
               </div>
-            ) : <p className="text-muted" style={{ fontSize: '0.85rem', marginTop: '0.35rem' }}>Nenhuma chave no formato XXXXX-XXXXX-XXXXX-XXXXX-XXXXX até agora.</p>
+            ) : <p className="text-muted" style={{ fontSize: '0.85rem', marginTop: '0.35rem' }}>Nenhuma chave reconhecida até agora. Se ela não tiver traços, cole uma chave por vez, sem mais nada.</p>
           )}
         </div>
       )}
       <div className="flex gap-4" style={{ flexWrap: 'wrap' }}>
         <div className="input-group" style={meio}>
           <label className="input-label" htmlFor="produto">Produto *</label>
-          <input {...campo('produto')} required list="produtos-licenca" placeholder="Ex.: Microsoft 365 Personal" />
-          <datalist id="produtos-licenca">{PRODUTOS.map(p => <option key={p} value={p} />)}</datalist>
+          <select id="produto" className="input-field" required value={outro ? 'outro' : v.produto} onChange={e => {
+            const nome = e.target.value, p = produtoDaLista(nome)
+            setOutro(nome === 'outro')
+            // No cadastro, já sugere a duração do produto escolhido; na edição, não mexe no que está gravado.
+            setV({ ...v, produto: p ? nome : '', meses: nova && p ? String(p.meses) : v.meses })
+          }}>
+            <option value="" disabled>Escolha o produto...</option>
+            {PRODUTOS.map(g => <optgroup key={g.grupo} label={g.grupo}>{g.itens.map(p => <option key={p.nome} value={p.nome}>{p.nome}</option>)}</optgroup>)}
+            <option value="outro">Outro (digitar)</option>
+          </select>
+          {outro
+            ? <input name="produto" className="input-field" required autoFocus={!v.produto} style={{ marginTop: '0.5rem' }} aria-label="Nome do produto" placeholder="Digite o nome e a versão. Ex.: Kaspersky Plus 3 dispositivos" value={v.produto} onChange={e => setV({ ...v, produto: e.target.value })} />
+            : <input type="hidden" name="produto" value={v.produto} />}
         </div>
         <div className="input-group" style={meio}>
           <label className="input-label" htmlFor="meses">Duração (conta a partir da entrega)</label>

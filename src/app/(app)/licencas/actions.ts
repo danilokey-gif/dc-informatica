@@ -53,7 +53,7 @@ export async function criarLicencas(_: Resultado, f: FormData): Promise<Resultad
   let chaves = acharChaves(colado)
   // Chave em outro formato: aceita se for uma única "palavra", para não gravar um e-mail inteiro como chave.
   if (!chaves.length && /^[A-Za-z0-9-]{8,60}$/.test(colado)) chaves = [colado.toUpperCase()]
-  if (!chaves.length) return { erro: 'Não encontrei nenhuma chave no texto. Ela costuma ter 5 blocos de 5 letras e números: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX.' }
+  if (!chaves.length) return { erro: 'Não encontrei nenhuma chave no texto. Ela costuma ter blocos separados por traço, como XXXXX-XXXXX-XXXXX-XXXXX-XXXXX. Se não tiver traços, cole uma chave por vez, sem mais nada.' }
 
   // Compra do lote no Financeiro: uma despesa só, com o custo de todas.
   const compra = texto(f, 'compra')

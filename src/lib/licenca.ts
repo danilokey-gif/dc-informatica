@@ -24,14 +24,28 @@ export function situacaoDaLicenca(l: { status: string; validade: Date | null }, 
 /** Só letras e números, em maiúsculas: é como as chaves são comparadas entre si. */
 export const normalizarChave = (chave: string) => chave.toUpperCase().replace(/[^A-Z0-9]/g, '')
 
+/** Produtos da lista de escolha, com a duração mais comum em meses (0 = permanente). "Outro" é digitado. */
+export const PRODUTOS: { grupo: string; itens: { nome: string; meses: number }[] }[] = [
+  { grupo: 'Microsoft 365 (assinatura)', itens: ['Personal', 'Family', 'Business Basic', 'Business Standard'].map(n => ({ nome: `Microsoft 365 ${n}`, meses: 12 })) },
+  { grupo: 'Office (permanente)', itens: ['Office Home', 'Office Home & Business'].map(nome => ({ nome, meses: 0 })) },
+  { grupo: 'Windows (permanente)', itens: ['Windows 11 Home', 'Windows 11 Pro', 'Windows 10 Home', 'Windows 10 Pro'].map(nome => ({ nome, meses: 0 })) },
+  { grupo: 'Antivírus', itens: ['Kaspersky', 'Norton', 'McAfee', 'Bitdefender', 'ESET', 'Avast', 'AVG'].map(n => ({ nome: `Antivírus ${n}`, meses: 12 })) },
+]
+export const produtoDaLista = (nome: string) => PRODUTOS.flatMap(g => g.itens).find(p => p.nome === nome)
+
 /**
- * Acha as chaves no formato da Microsoft (5 blocos de 5) dentro do texto do e-mail colado.
+ * Acha as chaves dentro do texto do e-mail colado. Primeiro no formato da Microsoft (5 blocos de 5);
+ * se não houver nenhuma, aceita os de antivírus: 4 ou 5 blocos iguais de 4 a 6, com ao menos uma letra
+ * (só números seria telefone, cartão ou número de pedido).
  * Não repete a mesma chave, que costuma aparecer mais de uma vez na mensagem. Alguns programas de
  * e-mail trocam o hífen por um traço parecido; todos são aceitos.
  */
 export function acharChaves(texto: string): string[] {
   const t = texto.toUpperCase().replace(/[‐-―−]/g, '-')
-  return [...new Set(t.match(/(?<![A-Z0-9-])[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}(?![A-Z0-9-])/g) || [])]
+  const microsoft = t.match(/(?<![A-Z0-9-])[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}(?![A-Z0-9-])/g) || []
+  const outras = (t.match(/(?<![A-Z0-9-])[A-Z0-9]{4,6}(?:-[A-Z0-9]{4,6}){3,4}(?![A-Z0-9-])/g) || [])
+    .filter(c => /[A-Z]/.test(c) && /\d/.test(c) && new Set(c.split('-').map(b => b.length)).size === 1)
+  return [...new Set(microsoft.length ? microsoft : outras)]
 }
 
 /** Fim da chave, para reconhecer a licença na lista sem expor a chave inteira. */

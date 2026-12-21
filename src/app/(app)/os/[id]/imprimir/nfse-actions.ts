@@ -8,6 +8,8 @@ import { NfseClient } from "@/lib/nfse/client"
 import { montarXmlPedRegEventoCancelamento, assinarPedRegEvento } from "@/lib/nfse/evento"
 import { enviarEmail } from "@/lib/email"
 import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
+import { mensagemDoErro } from "@/lib/mensagem-erro"
 import { emitirNfseDaOs } from "@/lib/nfse/emitir-os"
 import { gerarDanfsePdf } from "@/lib/nfse/danfse"
 import fs from 'fs'
@@ -21,7 +23,23 @@ export async function emitirNfseServiceOrder(serviceOrderId: string) {
   revalidatePath(`/os/${serviceOrderId}/imprimir`)
 }
 
+/**
+ * Botão "Enviar Nota por E-mail": volta para a OS com o resultado na tela. Um erro solto numa
+ * Server Action vira a tela genérica "Application error" e esconde o motivo.
+ */
 export async function enviarNfseEmail(serviceOrderId: string) {
+  let aviso: string
+  try {
+    const para = await enviarNfseEmailOuFalhar(serviceOrderId)
+    aviso = `ok:Nota enviada para ${para}.`
+  } catch (e) {
+    console.error('[NFS-e] envio por e-mail:', e)
+    aviso = `erro:${(mensagemDoErro(e) || 'Não consegui enviar o e-mail.').slice(0, 300)}`
+  }
+  redirect(`/os/${serviceOrderId}/imprimir?email=${encodeURIComponent(aviso)}`)
+}
+
+async function enviarNfseEmailOuFalhar(serviceOrderId: string): Promise<string> {
   const [os, empresa, emissao] = await Promise.all([
     prisma.serviceOrder.findUniqueOrThrow({ where: { id: serviceOrderId }, include: { customer: true } }),
     getCompanySettings(),
@@ -71,6 +89,7 @@ export async function enviarNfseEmail(serviceOrderId: string) {
   })
 
   revalidatePath(`/os/${serviceOrderId}/imprimir`)
+  return os.customer.email
 }
 
 export interface ResultadoCancelamentoNfse { ok: boolean; mensagem?: string; erro?: string }

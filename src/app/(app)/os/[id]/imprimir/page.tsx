@@ -18,8 +18,9 @@ import { gerarPixCopiaECola, gerarPixQrCodeDataUrl } from "@/lib/pix"
 import CopyPixButton from "./CopyPixButton"
 import StatusBadge from "@/components/StatusBadge"
 
-export default async function ImprimirOSPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ImprimirOSPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ email?: string }> }) {
   const { id } = await params
+  const avisoEmail = (await searchParams).email?.match(/^(ok|erro):([\s\S]+)$/)
 
   const [os, settings, nfseConfig, user] = await Promise.all([
     prisma.serviceOrder.findUnique({
@@ -302,6 +303,11 @@ export default async function ImprimirOSPage({ params }: { params: Promise<{ id:
             </div>
           )}
 
+          {avisoEmail && (
+            <p style={{ marginBottom: '1rem', fontWeight: 600, color: avisoEmail[1] === 'ok' ? 'var(--accent-green)' : '#b91c1c' }}>
+              {avisoEmail[1] === 'ok' ? '✅ ' : '⚠️ Não consegui enviar a nota por e-mail: '}{avisoEmail[2]}
+            </p>
+          )}
           <div className="flex gap-4" style={{ flexWrap: 'wrap' }}>
             {ultimaEmissao?.status === 'CANCELADA' && (
               <p style={{ color: '#b91c1c', fontWeight: 'bold' }}>

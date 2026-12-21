@@ -42,12 +42,20 @@ export async function enviarEmail(params: { to: string; bcc?: string; subject: s
     }
   }
 
-  await transporter.sendMail({
+  try {
+    await transporter.sendMail({
     from: `"${process.env.EMAIL_REMETENTE_NOME || 'Dc Informática'}" <${process.env.GMAIL_USER}>`,
     to: params.to,
     ...(params.bcc ? { bcc: params.bcc } : {}),
     subject: params.subject,
     html: htmlComLogo,
     attachments,
-  })
+    })
+  } catch (e) {
+    // O Gmail recusa a senha de app quando ela foi apagada ou a senha da conta Google mudou.
+    if ((e as { code?: string }).code === 'EAUTH') {
+      throw new Error(`O Gmail recusou a senha de app de ${process.env.GMAIL_USER}. Crie uma senha de app nova na conta Google e troque GMAIL_APP_PASSWORD na Vercel.`)
+    }
+    throw e
+  }
 }

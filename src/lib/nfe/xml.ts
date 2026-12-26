@@ -72,8 +72,17 @@ export function cfopDevolucao(tipo: NfeDevolucao['tipo'], outroEstado: boolean):
 function esc(value: string) {
   // O schema da NF-e (TString) proíbe espaço no início/fim e caracteres de controle: um código de
   // produto gravado com espaços sobrando derruba a nota inteira com a rejeição 225.
+  // O mesmo TString só aceita caracteres até U+00FF (letras acentuadas comuns entram): o travessão
+  // "–" que o Word/WhatsApp põem no lugar do hífen, aspas curvas etc. também dão 225.
   return value
-    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .normalize('NFC')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[\u2018\u2019\u201a\u2032]/g, "'")
+    .replace(/[\u201c\u201d\u201e\u2033]/g, '"')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u2000-\u200b\u202f\u205f\u3000]/g, ' ')
+    .replace(/[^\u0000-\u00ff]/g, (c) => c.normalize('NFKD').replace(/[^\u0020-\u00ff]/g, ''))
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/&/g, '&amp;')

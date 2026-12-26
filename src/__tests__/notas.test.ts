@@ -125,6 +125,18 @@ describe('NF-e: montagem da nota de produto', () => {
     expect(montarXmlNfe(venda).xml).toContain('<cProd>P1</cProd>')
   })
 
+  it('troca travessão, aspas curvas e outros caracteres fora do schema (evita a rejeição 225)', () => {
+    const { xml } = montarXmlNfe({
+      ...venda,
+      destinatario: { ...venda.destinatario, nome: 'MDM Paróquia São Pedro Apóstolo – Garça' },
+      itens: [{ ...venda.itens[0], descricao: 'Cabo “HDMI” 2m — 4K…' }],
+    })
+    expect(tag(xml, 'xNome')).not.toBe(undefined)
+    expect(xml).toContain('<xNome>MDM Paróquia São Pedro Apóstolo - Garça</xNome>')
+    expect(xml).toContain('<xProd>Cabo &quot;HDMI&quot; 2m - 4K...</xProd>')
+    expect(xml).not.toMatch(/[^\u0009\u000a\u000d\u0020-\u00ff]/)
+  })
+
   it('produto sem código de barras sai como SEM GTIN', () => {
     expect(montarXmlNfe(venda).xml).toContain('<cEAN>SEM GTIN</cEAN>')
   })

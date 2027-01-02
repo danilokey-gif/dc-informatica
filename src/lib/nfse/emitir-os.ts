@@ -75,6 +75,17 @@ const ERROS_EMAIL = /\[E0247\]/
  */
 const ERRO_LEIAUTE = /finNFSe/i
 
+/**
+ * A partir de 2027 a Sefin passa a exigir o grupo IBSCBS também do Simples/MEI (rejeição E0855,
+ * "grupo IBSCBS não informado"). Nesse caso só faz sentido ir do leiaute 'atual' para o 'nt009';
+ * um erro dentro do IBSCBS de uma DPS que já está no 'nt009' não pode fazer voltar para o antigo.
+ */
+const ERRO_FALTA_IBSCBS = /E0855|IBSCBS/i
+
+export function deveTrocarLeiaute(mensagem: string, leiauteAtual: LeiauteDps): boolean {
+  return ERRO_LEIAUTE.test(mensagem) || (leiauteAtual === 'atual' && ERRO_FALTA_IBSCBS.test(mensagem))
+}
+
 /** Leiaute da DPS: homologação já está no da Reforma Tributária; produção segue a configuração. */
 export function leiauteDaDps(ambiente: 'producao' | 'homologacao', configurado: string): LeiauteDps {
   return ambiente === 'homologacao' || configurado === 'nt009' ? 'nt009' : 'atual'
@@ -175,7 +186,7 @@ export async function emitirNfseDaOs(serviceOrderId: string, servico?: ServicoNf
         break
       } catch (erro) {
         const msg = erro instanceof Error ? erro.message : String(erro)
-        if (ambiente === 'producao' && !trocouLeiaute && ERRO_LEIAUTE.test(msg)) {
+        if (ambiente === 'producao' && !trocouLeiaute && deveTrocarLeiaute(msg, leiaute)) {
           // A produção mudou de leiaute: monta de novo no outro e guarda a escolha para as próximas.
           trocouLeiaute = true
           leiaute = leiaute === 'atual' ? 'nt009' : 'atual'
